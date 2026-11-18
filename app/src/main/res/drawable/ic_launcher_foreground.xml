@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Water drop with a check mark, inside the adaptive-icon safe zone. -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,26 C54,26 36,46 36,60 A18,18 0 0 0 72,60 C72,46 54,26 54,26 Z" />
+    <path android:strokeColor="#FF1E88E5" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M45,60 L52,67 L63,53" />
+</vector>

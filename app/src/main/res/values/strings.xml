@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Habit Tracker</string>
+    <string name="channel_reminders">Habit reminders</string>
+    <string name="notif_water_text">Time for some water. %1$d of %2$d ml so far.</string>
+    <string name="notif_habit_text">Time to check this one off.</string>
+    <string name="notif_count_text">%1$d of %2$d %3$s so far.</string>
+    <string name="action_add_glass">+1 glass (%1$d ml)</string>
+    <string name="action_plus_one">+1</string>
+    <string name="action_done">Done</string>
+    <string name="test_notification_title">Test reminder</string>
+    <string name="test_notification_text">If you can see this, notifications work on this phone.</string>
+    <string name="billing_unavailable">Google Play purchases are not available right now. Try again later.</string>
+    <string name="billing_failed">The purchase did not go through.</string>
+    <string name="billing_pending">Your purchase is pending. Premium unlocks once it completes.</string>
+    <string name="billing_restoring">Checking Google Play for your purchases…</string>
+</resources>
