@@ -1,7 +1,11 @@
 package com.dextral.habits.ui
 
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -12,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -46,9 +49,9 @@ fun CompletionRing(progress: Float, color: Color, size: Dp, stroke: Dp = 8.dp, l
 @Composable
 fun WaterCup(fill: Float, modifier: Modifier = Modifier, water: Color = Color(0xFF42A5F5)) {
     val level by animateFloatAsState(fill.coerceIn(0f, 1f), tween(900, easing = FastOutSlowInEasing), label = "cup")
-    val wave by androidx.compose.animation.core.rememberInfiniteTransition(label = "wave").animateFloat(
+    val wave by rememberInfiniteTransition(label = "wave").animateFloat(
         0f, (2 * PI).toFloat(),
-        androidx.compose.animation.core.infiniteRepeatable(tween(2400, easing = androidx.compose.animation.core.LinearEasing)),
+        infiniteRepeatable(tween(2400, easing = LinearEasing)),
         label = "phase",
     )
     val outline = MaterialTheme.colorScheme.outline
@@ -68,7 +71,7 @@ fun WaterCup(fill: Float, modifier: Modifier = Modifier, water: Color = Color(0x
                     moveTo(0f, h); lineTo(0f, surfaceY)
                     var x = 0f
                     while (x <= w) {
-                        lineTo(x, surfaceY + amp * sin(wave + x / w * 2 * PI.toFloat()))
+                        lineTo(x, surfaceY + amp * sin(wave + x / w * 2f * PI.toFloat()))
                         x += 4f
                     }
                     lineTo(w, h); close()
@@ -77,6 +80,5 @@ fun WaterCup(fill: Float, modifier: Modifier = Modifier, water: Color = Color(0x
             }
         }
         drawPath(cup, outline, style = Stroke(width = 4f))
-        drawRoundRect(outline.copy(alpha = 0f), Offset.Zero, Size(0f, 0f), CornerRadius.Zero)
     }
 }
