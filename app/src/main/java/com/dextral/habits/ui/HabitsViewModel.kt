@@ -77,7 +77,9 @@ class HabitsViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Replaces everything; throws BackupException for a bad file (nothing is changed then). */
     suspend fun import(text: String) {
-        repo.import(text)
+        val old = repo.getHabits()
+        repo.import(text, if (billing.premium.value) Int.MAX_VALUE else FREE_HABIT_LIMIT)
+        withContext(Dispatchers.IO) { old.forEach { ReminderEngine.onHabitDeleted(ctx, it.id) } }
         withContext(Dispatchers.IO) {
             repo.ensureWater(LocalDate.now())
             ReminderEngine.rescheduleAll(ctx)

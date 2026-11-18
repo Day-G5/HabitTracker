@@ -201,6 +201,7 @@ fun EditScreen(vm: HabitsViewModel, id: Long, onDone: () -> Unit, onPremium: () 
                     val t = target.toIntOrNull() ?: 0
                     val finalName = name.trim()
                     when {
+                        isWater && remind && winEnd <= winStart -> error = "The reminder window must end after it starts."
                         !isWater && finalName.isEmpty() -> error = "Give the habit a name."
                         (isCount || isWater) && t < 1 -> error = "Enter a target of at least 1."
                         type == ScheduleType.WEEKDAYS && mask == 0 && !isWater -> error = "Pick at least one day."

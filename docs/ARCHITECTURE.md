@@ -60,3 +60,10 @@ it is only downgraded when both Play queries succeed with no active purchase. In
 
 `BackupCodec` writes `{format, version, glassMl, habits[], entries[[habitId, epochDay, count]]}`. Decoding validates format/version/size/ids/ranges before the repository
 replaces data inside a single Room transaction, so a bad file changes nothing. Premium state and prefs other than glass size are not exported.
+
+## Review fixes worth knowing
+
+- Android Auto Backup only carries `settings.xml`; the Room database is excluded (WAL files could restore inconsistently). The JSON export is the supported backup.
+- `ReminderEngine.fire` is serialised with a mutex; refreshing a notification after an action is silent (`setOnlyAlertOnce`).
+- Import enforces the free limit (5 habits unless Premium) and at most one Water habit; old alarms are cancelled before replacing data.
+- Known limit: if an OEM force-stops the app, nothing runs until the app is opened or the phone reboots; the catch-up window is 90 minutes.

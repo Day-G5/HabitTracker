@@ -35,6 +35,7 @@ class HabitsApp : Application() {
         CoroutineScope(Dispatchers.IO).launch {
             container.repo.ensureWater(LocalDate.now())
             ReminderEngine.rescheduleAll(this@HabitsApp)
+            ReminderEngine.catchUpAll(this@HabitsApp)
         }
     }
 }

@@ -26,6 +26,7 @@ import com.dextral.habits.data.HabitEntity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -104,9 +105,11 @@ object ReminderEngine {
     }
 
     /** Posts a due reminder (if any since the last one) and arms the next alarm. Safe to call at any time. */
-    suspend fun fire(context: Context, habitId: Long, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()) {
+    private val fireLock = kotlinx.coroutines.sync.Mutex()
+
+    suspend fun fire(context: Context, habitId: Long, now: Instant = Instant.now(), zone: ZoneId = ZoneId.systemDefault()) = fireLock.withLock {
         val container = (context.applicationContext as HabitsApp).container
-        val habit = container.repo.getHabit(habitId) ?: return
+        val habit = container.repo.getHabit(habitId) ?: return@withLock
         val prefs = statePrefs(context)
         val last = Instant.ofEpochMilli(prefs.getLong("last_$habitId", now.minus(CATCH_UP_LOOKBACK).toEpochMilli()))
         val from = maxOf(last, now.minus(CATCH_UP_LOOKBACK))
@@ -128,7 +131,7 @@ object ReminderEngine {
         habits.filter { it.reminderEnabled }.forEach { fire(context, it.id) }
     }
 
-    fun notify(context: Context, habit: HabitEntity, count: Int, glassMl: Int) {
+    fun notify(context: Context, habit: HabitEntity, count: Int, glassMl: Int, silent: Boolean = false) {
         if (!canNotify(context)) return
         createChannel(context)
         val open = PendingIntent.getActivity(
@@ -146,6 +149,7 @@ object ReminderEngine {
             .setContentText(text)
             .setContentIntent(open)
             .setAutoCancel(true)
+            .setOnlyAlertOnce(silent)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
         if (habit.isWater) b.addAction(0, context.getString(R.string.action_add_glass, glassMl), actionIntent(context, habit.id, ACTION_ADD, glassMl))
         else if (habit.isYesNo) b.addAction(0, context.getString(R.string.action_done), actionIntent(context, habit.id, ACTION_DONE, 0))
@@ -214,7 +218,7 @@ class ActionReceiver : BroadcastReceiver() {
             if (count >= habit.target) {
                 NotificationManagerCompat.from(context).cancel(id.toInt())
             } else {
-                ReminderEngine.notify(context, habit, count, c.prefs.glassMl.value) // refresh progress text
+                ReminderEngine.notify(context, habit, count, c.prefs.glassMl.value, silent = true) // refresh progress text
             }
         }
     }

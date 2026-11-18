@@ -17,8 +17,8 @@ class HabitRepository(private val db: HabitDatabase, private val prefs: Prefs) {
     suspend fun customHabitCount() = dao.customHabitCount()
 
     /** Creates the built-in Water habit once. */
-    suspend fun ensureWater(today: LocalDate) {
-        if (dao.getHabits().any { it.isWater }) return
+    suspend fun ensureWater(today: LocalDate) = db.withTransaction {
+        if (dao.getHabits().any { it.isWater }) return@withTransaction
         dao.insert(
             HabitEntity(
                 name = "Water", iconKey = "water", colorIdx = 1, targetCount = 2000, unitLabel = "ml", isWater = true,
@@ -44,12 +44,15 @@ class HabitRepository(private val db: HabitDatabase, private val prefs: Prefs) {
     suspend fun completedDays(habit: HabitEntity): Set<LocalDate> =
         dao.getEntriesFor(habit.id).filter { it.count >= habit.target }.map { LocalDate.ofEpochDay(it.epochDay) }.toSet()
 
-    suspend fun export(nowMillis: Long): String =
+    suspend fun export(nowMillis: Long): String = db.withTransaction {
         BackupCodec.encode(BackupData(dao.getHabits(), dao.getEntries(), prefs.glassMl.value), nowMillis)
+    }
 
     /** Replaces ALL data with the backup. [text] is validated first, so a bad file changes nothing. */
-    suspend fun import(text: String) {
+    suspend fun import(text: String, maxCustomHabits: Int = Int.MAX_VALUE) {
         val data = BackupCodec.decode(text)
+        if (data.habits.count { it.isWater } > 1) throw com.dextral.habits.core.BackupException("Backup has more than one Water habit")
+        if (data.habits.count { !it.isWater } > maxCustomHabits) throw com.dextral.habits.core.BackupException("Free version supports up to $maxCustomHabits habits. Upgrade to Premium to import more.")
         db.withTransaction {
             dao.clearHabits()
             dao.insertAll(data.habits)
